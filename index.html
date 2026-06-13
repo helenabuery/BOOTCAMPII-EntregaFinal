@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clube dos Amadores de Gatos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ═══════════════════════════════════════════
+       TOKENS
+    ═══════════════════════════════════════════ */
+    :root {
+      --ink:       #1a1118;
+      --ink-soft:  #5a4d56;
+      --cream:     #fdf8f3;
+      --warm:      #f5ede4;
+      --accent:    #c4713a;       /* terracota-ruivo — pelo de gato */
+      --accent-lt: #f0d5be;
+      --gold:      #b89060;
+      --paw:       #e8c8a8;
+      --green:     #4a7c59;       /* saúde / vacinado */
+      --radius:    14px;
+      --shadow:    0 4px 24px rgba(26,17,24,.10);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--warm);
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(196,113,58,.08) 0%, transparent 50%),
+        radial-gradient(circle at 85% 80%, rgba(184,144,96,.10) 0%, transparent 50%);
+    }
+
+    /* ─── Cabeçalho ─────────────────────────────── */
+    header {
+      background: var(--ink);
+      color: var(--cream);
+      text-align: center;
+      padding: 3rem 1.5rem 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 40px,
+        rgba(196,113,58,.04) 40px,
+        rgba(196,113,58,.04) 80px
+      );
+      pointer-events: none;
+    }
+    .header-paw {
+      font-size: 2.8rem;
+      display: block;
+      margin-bottom: .6rem;
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-6px); }
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+    }
+    header h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+    header p {
+      margin-top: .8rem;
+      font-size: .95rem;
+      font-weight: 300;
+      color: rgba(253,248,243,.65);
+      max-width: 480px;
+      margin-inline: auto;
+    }
+
+    /* ─── Steps nav ─────────────────────────────── */
+    .steps-bar {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      background: var(--ink);
+      padding-bottom: 1.5rem;
+    }
+    .step-btn {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .55rem 1.4rem;
+      border: none;
+      background: transparent;
+      color: rgba(253,248,243,.4);
+      font-family: 'Inter', sans-serif;
+      font-size: .82rem;
+      font-weight: 500;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color .2s;
+      position: relative;
+    }
+    .step-btn .num {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid currentColor;
+      display: grid; place-items: center;
+      font-size: .72rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .step-btn.active {
+      color: var(--accent);
+    }
+    .step-btn.done {
+      color: var(--gold);
+    }
+    .step-btn.done .num {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--ink);
+    }
+
+    /* ─── Wrapper do formulário ─────────────────── */
+    .form-wrapper {
+      max-width: 680px;
+      margin: 2.5rem auto 4rem;
+      padding: 0 1rem;
+    }
+
+    /* ─── Seção (passo) ─────────────────────────── */
+    .section {
+      display: none;
+    }
+    .section.active {
+      display: block;
+      animation: slideIn .35s ease both;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-card {
+      background: var(--cream);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 2.4rem 2.4rem 2rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1.2rem;
+      border-bottom: 1px solid var(--accent-lt);
+    }
+    .section-icon {
+      font-size: 2rem;
+      width: 54px; height: 54px;
+      background: var(--accent-lt);
+      border-radius: 12px;
+      display: grid; place-items: center;
+      flex-shrink: 0;
+    }
+    .section-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+    .section-header p {
+      font-size: .83rem;
+      color: var(--ink-soft);
+      margin-top: .2rem;
+    }
+
+    /* ─── Grid de campos ────────────────────────── */
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1rem;
+    }
+    .field-grid .full { grid-column: 1 / -1; }
+
+    @media (max-width: 520px) {
+      .field-grid { grid-template-columns: 1fr; }
+      .field-grid .full { grid-column: 1; }
+      .section-card { padding: 1.5rem 1.2rem; }
+    }
+
+    /* ─── Labels e inputs ───────────────────────── */
+    .field { display: flex; flex-direction: column; gap: .35rem; }
+
+    label {
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+    label .req { color: var(--accent); margin-left: 2px; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: .7rem .9rem;
+      border: 1.5px solid #e0d4ca;
+      border-radius: 9px;
+      background: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: .93rem;
+      color: var(--ink);
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(196,113,58,.12);
+    }
+    input.error, select.error, textarea.error {
+      border-color: #c0392b;
+    }
+    .field-error {
+      font-size: .76rem;
+      color: #c0392b;
+      min-height: 1em;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a4d56' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right .9rem center;
+      padding-right: 2.4rem;
+      cursor: pointer;
+    }
+
+    /* ─── Checkboxes e radios personalizados ────── */
+    .checkbox-group, .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-top: .15rem;
+    }
+    .chip-label {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .42rem .9rem;
+      border: 1.5px solid #e0d4ca;
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: .85rem;
+      color: var(--ink-soft);
+      transition: all .18s;
+      user-select: none;
+      background: #fff;
+    }
+    .chip-label input { display: none; }
+    .chip-label:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .chip-label.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    /* ─── Toggle switch (castrado/vacinado) ─────── */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .7rem 1rem;
+      background: var(--warm);
+      border-radius: 9px;
+      border: 1px solid #e8ddd6;
+    }
+    .toggle-row span { font-size: .9rem; }
+    .toggle {
+      position: relative;
+      width: 44px; height: 24px;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; inset: 0;
+      background: #d0c4bc;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      left: 3px; top: 3px;
+      width: 18px; height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform .2s;
+      box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    }
+    .toggle input:checked + .toggle-slider { background: var(--green); }
+    .toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+    /* ─── Botões de navegação ───────────────────── */
+    .nav-btns {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--accent-lt);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .75rem 1.8rem;
+      border: none;
+      border-radius: 50px;
+      font-family: 'Inter', sans-serif;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-soft);
+      border: 1.5px solid #d0c4bc;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(196,113,58,.35);
+    }
+    .btn-primary:hover {
+      background: #b0602e;
+      box-shadow: 0 6px 18px rgba(196,113,58,.45);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active { transform: none; }
+    .btn-primary:disabled {
+      background: #ccc;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-success {
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(74,124,89,.35);
+    }
+    .btn-success:hover { background: #3d6b4c; transform: translateY(-1px); }
+
+    /* ─── Tela de sucesso ───────────────────────── */
+    #success-screen {
+      display: none;
+      text-align: center;
+      padding: 3rem 1.5rem;
+    }
+    #success-screen.active { display: block; animation: slideIn .4s ease; }
+    .success-card {
+      background: var(--cream);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 3rem 2rem;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .success-icon {
+      font-size: 4rem;
+      display: block;
+      margin-bottom: 1rem;
+      animation: pop .5s cubic-bezier(.36,1.56,.64,1) .1s both;
+    }
+    @keyframes pop {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+    .success-card h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.7rem;
+      margin-bottom: .5rem;
+    }
+    .success-card p { color: var(--ink-soft); font-size: .95rem; line-height: 1.6; }
+    .success-id {
+      display: inline-block;
+      margin-top: 1.2rem;
+      padding: .4rem 1rem;
+      background: var(--accent-lt);
+      border-radius: 50px;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    /* ─── Loading spinner ───────────────────────── */
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2.5px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── Mensagem de erro global ───────────────── */
+    .alert-error {
+      background: #fdecea;
+      border: 1px solid #f5c6c2;
+      color: #922b21;
+      padding: .8rem 1rem;
+      border-radius: 9px;
+      margin-bottom: 1.2rem;
+      font-size: .88rem;
+      display: none;
+    }
+    .alert-error.show { display: block; }
+  </style>
+</head>
+<body>
+
+<!-- ═══ CABEÇALHO ═══════════════════════════════════════════════════════ -->
+<header>
+  <span class="header-paw">🐾</span>
+  <h1>Clube dos <em>Amadores</em><br>de Gatos</h1>
+  <p>Junte-se a nós e conecte seu felino com uma comunidade apaixonada por gatos.</p>
+</header>
+
+<!-- ═══ BARRA DE PASSOS ═════════════════════════════════════════════════ -->
+<div class="steps-bar">
+  <button class="step-btn active" data-step="0" type="button">
+    <span class="num">1</span> Sobre você
+  </button>
+  <button class="step-btn" data-step="1" type="button">
+    <span class="num">2</span> Sobre o gato
+  </button>
+  <button class="step-btn" data-step="2" type="button">
+    <span class="num">3</span> Saúde & Perfil
+  </button>
+</div>
+
+<!-- ═══ FORMULÁRIO ══════════════════════════════════════════════════════ -->
+<div class="form-wrapper">
+  <form id="mainForm" novalidate>
+
+    <!-- ── PASSO 1: Dados do Dono ─────────────────── -->
+    <div class="section active" data-index="0">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-icon">👤</div>
+          <div>
+            <h2>Seus dados</h2>
+            <p>Informações de quem vai cuidar do bichano</p>
+          </div>
+        </div>
+        <div class="alert-error" id="err-0"></div>
+
+        <div class="field-grid">
+          <div class="field full">
+            <label>Nome completo <span class="req">*</span></label>
+            <input type="text" id="nomeDono" name="nomeDono" placeholder="Ex.: Maria da Silva" />
+            <span class="field-error" id="err-nomeDono"></span>
+          </div>
+
+          <div class="field">
+            <label>E-mail <span class="req">*</span></label>
+            <input type="email" id="email" name="email" placeholder="maria@email.com" />
+            <span class="field-error" id="err-email"></span>
+          </div>
+
+          <div class="field">
+            <label>Telefone / WhatsApp</label>
+            <input type="tel" id="telefone" name="telefone" placeholder="(11) 99999-9999" />
+            <span class="field-error" id="err-telefone"></span>
+          </div>
+
+          <div class="field">
+            <label>Cidade</label>
+            <input type="text" id="cidade" name="cidade" placeholder="Sua cidade" />
+            <span class="field-error"></span>
+          </div>
+
+          <div class="field">
+            <label>Estado</label>
+            <select id="estado" name="estado">
+              <option value="">Selecione…</option>
+              <option>AC</option><option>AL</option><option>AP</option><option>AM</option>
+              <option>BA</option><option>CE</option><option>DF</option><option>ES</option>
+              <option>GO</option><option>MA</option><option>MT</option><option>MS</option>
+              <option>MG</option><option>PA</option><option>PB</option><option>PR</option>
+              <option>PE</option><option>PI</option><option>RJ</option><option>RN</option>
+              <option>RS</option><option>RO</option><option>RR</option><option>SC</option>
+              <option>SP</option><option>SE</option><option>TO</option>
+            </select>
+            <span class="field-error"></span>
+          </div>
+
+          <div class="field">
+            <label>Há quantos anos tem gatos?</label>
+            <input type="number" id="experienciaAnos" name="experienciaAnos" min="0" max="50" placeholder="0" />
+            <span class="field-error"></span>
+          </div>
+
+          <div class="field full">
+            <label>Como conheceu o clube? <span class="req">*</span></label>
+            <select id="comoConheceu" name="comoConheceu">
+              <option value="">Selecione…</option>
+              <option value="amigos">Indicação de amigos</option>
+              <option value="redes_sociais">Redes sociais</option>
+              <option value="internet">Pesquisa na internet</option>
+              <option value="evento">Evento presencial</option>
+              <option value="outro">Outro</option>
+            </select>
+            <span class="field-error" id="err-comoConheceu"></span>
+          </div>
+        </div>
+
+        <div class="nav-btns">
+          <span></span>
+          <button type="button" class="btn btn-primary" onclick="nextStep()">
+            Próximo — Meu Gato →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PASSO 2: Dados do Gato ─────────────────── -->
+    <div class="section" data-index="1">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-icon">🐱</div>
+          <div>
+            <h2>Sobre o seu gato</h2>
+            <p>Conte-nos tudo sobre seu felino favorito</p>
+          </div>
+        </div>
+        <div class="alert-error" id="err-1"></div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label>Nome do gato <span class="req">*</span></label>
+            <input type="text" id="nomeGato" name="nomeGato" placeholder="Ex.: Mingau, Luna…" />
+            <span class="field-error" id="err-nomeGato"></span>
+          </div>
+
+          <div class="field">
+            <label>Raça</label>
+            <select id="raca" name="raca">
+              <option value="">Selecione ou deixe em branco</option>
+              <option>SRD (Vira-lata)</option>
+              <option>Persa</option>
+              <option>Siamês</option>
+              <option>Maine Coon</option>
+              <option>Ragdoll</option>
+              <option>British Shorthair</option>
+              <option>Bengal</option>
+              <option>Scottish Fold</option>
+              <option>Sphynx</option>
+              <option>Angorá</option>
+              <option>Outra</option>
+            </select>
+            <span class="field-error"></span>
+          </div>
+
+          <div class="field">
+            <label>Idade (anos) <span class="req">*</span></label>
+            <input type="number" id="idadeGato" name="idadeGato" min="0" max="30" placeholder="Ex.: 3" />
+            <span class="field-error" id="err-idadeGato"></span>
+          </div>
+
+          <div class="field">
+            <label>Cor do pelo</label>
+            <input type="text" id="corPelo" name="corPelo" placeholder="Ex.: laranja e branco" />
+            <span class="field-error"></span>
+          </div>
+
+          <div class="field full">
+            <label>Sexo <span class="req">*</span></label>
+            <div class="radio-group" id="sexoGato">
+              <label class="chip-label">
+                <input type="radio" name="sexoGato" value="macho" />
+                🐾 Macho
+              </label>
+              <label class="chip-label">
+                <input type="radio" name="sexoGato" value="femea" />
+                🌸 Fêmea
+              </label>
+            </div>
+            <span class="field-error" id="err-sexoGato"></span>
+          </div>
+
+          <div class="field full">
+            <label>História de adoção</label>
+            <textarea id="historiaAdocao" name="historiaAdocao"
+              placeholder="Como você e seu gato se encontraram? Conte um pouco dessa história 🐱"></textarea>
+            <span class="field-error"></span>
+          </div>
+        </div>
+
+        <div class="nav-btns">
+          <button type="button" class="btn btn-ghost" onclick="prevStep()">← Voltar</button>
+          <button type="button" class="btn btn-primary" onclick="nextStep()">
+            Próximo — Saúde & Perfil →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PASSO 3: Saúde & Personalidade ─────────── -->
+    <div class="section" data-index="2">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-icon">💊</div>
+          <div>
+            <h2>Saúde & Personalidade</h2>
+            <p>Ajuda-nos a conhecer melhor o seu companheiro</p>
+          </div>
+        </div>
+        <div class="alert-error" id="err-2"></div>
+
+        <div class="field-grid">
+          <div class="field full">
+            <label>Castrado / Esterilizado</label>
+            <label class="toggle-row" style="cursor:pointer">
+              <span>Meu gato é castrado</span>
+              <span class="toggle">
+                <input type="checkbox" id="castrado" name="castrado" />
+                <span class="toggle-slider"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="field full">
+            <label>Vacinação em dia</label>
+            <label class="toggle-row" style="cursor:pointer">
+              <span>Vacinas em dia</span>
+              <span class="toggle">
+                <input type="checkbox" id="vacinado" name="vacinado" />
+                <span class="toggle-slider"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="field full">
+            <label>Personalidade <span class="req">*</span> <small style="text-transform:none;font-weight:400;color:#999">(escolha quantas quiser)</small></label>
+            <div class="checkbox-group" id="personalidadeGroup">
+              <label class="chip-label"><input type="checkbox" value="brincalhao" />🎾 Brincalhão</label>
+              <label class="chip-label"><input type="checkbox" value="carinhoso" />❤️ Carinhoso</label>
+              <label class="chip-label"><input type="checkbox" value="independente" />🦁 Independente</label>
+              <label class="chip-label"><input type="checkbox" value="timido" />🙈 Tímido</label>
+              <label class="chip-label"><input type="checkbox" value="agitado" />⚡ Agitado</label>
+              <label class="chip-label"><input type="checkbox" value="calmo" />🌙 Calmo</label>
+              <label class="chip-label"><input type="checkbox" value="curioso" />🔍 Curioso</label>
+            </div>
+            <span class="field-error" id="err-personalidade"></span>
+          </div>
+        </div>
+
+        <div class="nav-btns">
+          <button type="button" class="btn btn-ghost" onclick="prevStep()">← Voltar</button>
+          <button type="submit" class="btn btn-success" id="submitBtn">
+            🐾 Entrar no Clube!
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </form>
+
+  <!-- ═══ TELA DE SUCESSO ══════════════════════════ -->
+  <div id="success-screen">
+    <div class="success-card">
+      <span class="success-icon">🎉</span>
+      <h2>Bem-vindo ao Clube!</h2>
+      <p id="success-msg">Seu cadastro foi realizado com sucesso.<br>Em breve entraremos em contato!</p>
+      <span class="success-id" id="success-id"></span>
+      <br /><br />
+      <button class="btn btn-primary" onclick="resetForm()">Cadastrar outro membro</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ JAVASCRIPT ══════════════════════════════════════════════════════ -->
+<script>
+  const API_URL = 'http://localhost:8080/api/membros';
+  let currentStep = 0;
+  const totalSteps = 3;
+
+  // ─── Chips interativos ─────────────────────────────────────────────────
+  document.querySelectorAll('.chip-label').forEach(label => {
+    const input = label.querySelector('input');
+    input.addEventListener('change', () => {
+      if (input.type === 'radio') {
+        document.querySelectorAll(`input[name="${input.name}"]`).forEach(r => {
+          r.closest('.chip-label').classList.remove('checked');
+        });
+      }
+      label.classList.toggle('checked', input.checked);
+    });
+  });
+
+  // ─── Máscara de telefone ───────────────────────────────────────────────
+  document.getElementById('telefone').addEventListener('input', function () {
+    let v = this.value.replace(/\D/g, '');
+    if (v.length <= 10) v = v.replace(/(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+    else                v = v.replace(/(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3');
+    this.value = v;
+  });
+
+  // ─── Validação por passo ───────────────────────────────────────────────
+  function validateStep(step) {
+    clearErrors();
+    let ok = true;
+
+    if (step === 0) {
+      const nome = val('nomeDono'), email = val('email'), como = val('comoConheceu');
+      if (!nome)                           { setErr('nomeDono', 'Nome obrigatório'); ok = false; }
+      if (!email)                          { setErr('email', 'E-mail obrigatório'); ok = false; }
+      else if (!/\S+@\S+\.\S+/.test(email)) { setErr('email', 'E-mail inválido'); ok = false; }
+      if (!como)                           { setErr('comoConheceu', 'Selecione uma opção'); ok = false; }
+    }
+    if (step === 1) {
+      const nome = val('nomeGato'), idade = val('idadeGato');
+      const sexo = document.querySelector('input[name="sexoGato"]:checked');
+      if (!nome)  { setErr('nomeGato', 'Nome do gato obrigatório'); ok = false; }
+      if (!idade && idade !== '0') { setErr('idadeGato', 'Informe a idade'); ok = false; }
+      if (!sexo)  { setErr('sexoGato', 'Selecione o sexo do gato'); ok = false; }
+    }
+    if (step === 2) {
+      const checks = [...document.querySelectorAll('#personalidadeGroup input:checked')];
+      if (!checks.length) { setErr('personalidade', 'Escolha ao menos uma característica'); ok = false; }
+    }
+    return ok;
+  }
+
+  function val(id) { return document.getElementById(id).value.trim(); }
+  function setErr(id, msg) {
+    const el = document.getElementById('err-' + id);
+    const inp = document.getElementById(id);
+    if (el) el.textContent = msg;
+    if (inp) inp.classList.add('error');
+  }
+  function clearErrors() {
+    document.querySelectorAll('.field-error').forEach(e => e.textContent = '');
+    document.querySelectorAll('.error').forEach(e => e.classList.remove('error'));
+    document.querySelectorAll('.alert-error').forEach(e => e.classList.remove('show'));
+  }
+
+  // ─── Navegação de passos ───────────────────────────────────────────────
+  function showStep(n) {
+    document.querySelectorAll('.section').forEach((s, i) => s.classList.toggle('active', i === n));
+    document.querySelectorAll('.step-btn').forEach((b, i) => {
+      b.classList.toggle('active', i === n);
+      b.classList.toggle('done', i < n);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    currentStep = n;
+  }
+
+  function nextStep() {
+    if (!validateStep(currentStep)) return;
+    if (currentStep < totalSteps - 1) showStep(currentStep + 1);
+  }
+  function prevStep() {
+    if (currentStep > 0) showStep(currentStep - 1);
+  }
+
+  // ─── Coleta dos dados ──────────────────────────────────────────────────
+  function collectData() {
+    const personalidade = [...document.querySelectorAll('#personalidadeGroup input:checked')]
+      .map(c => c.value).join(',');
+
+    return {
+      nomeDono:        val('nomeDono'),
+      email:           val('email'),
+      telefone:        val('telefone'),
+      cidade:          val('cidade'),
+      estado:          val('estado'),
+      experienciaAnos: parseInt(val('experienciaAnos')) || 0,
+      comoConheceu:    val('comoConheceu'),
+      nomeGato:        val('nomeGato'),
+      raca:            val('raca'),
+      idadeGato:       parseInt(val('idadeGato')) || 0,
+      sexoGato:        document.querySelector('input[name="sexoGato"]:checked')?.value || '',
+      corPelo:         val('corPelo'),
+      castrado:        document.getElementById('castrado').checked,
+      vacinado:        document.getElementById('vacinado').checked,
+      personalidade,
+      historiaAdocao:  val('historiaAdocao'),
+    };
+  }
+
+  // ─── Envio do formulário ───────────────────────────────────────────────
+  document.getElementById('mainForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validateStep(2)) return;
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Enviando…';
+
+    try {
+      const res  = await fetch(API_URL, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(collectData()),
+      });
+      const data = await res.json();
+
+      if (res.ok && data.sucesso) {
+        document.getElementById('mainForm').style.display = 'none';
+        document.querySelector('.steps-bar').style.display = 'none';
+        document.getElementById('success-msg').textContent = data.mensagem;
+        document.getElementById('success-id').textContent = `Membro #${data.id}`;
+        document.getElementById('success-screen').classList.add('active');
+      } else {
+        const alertEl = document.getElementById(`err-${currentStep}`);
+        alertEl.textContent = data.mensagem || 'Erro ao enviar. Tente novamente.';
+        alertEl.classList.add('show');
+      }
+    } catch (err) {
+      const alertEl = document.getElementById(`err-${currentStep}`);
+      alertEl.textContent = 'Não foi possível conectar ao servidor. Verifique se o backend está em execução.';
+      alertEl.classList.add('show');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '🐾 Entrar no Clube!';
+    }
+  });
+
+  // ─── Reset ─────────────────────────────────────────────────────────────
+  function resetForm() {
+    document.getElementById('mainForm').reset();
+    document.querySelectorAll('.chip-label').forEach(l => l.classList.remove('checked'));
+    document.getElementById('mainForm').style.display = '';
+    document.querySelector('.steps-bar').style.display = '';
+    document.getElementById('success-screen').classList.remove('active');
+    showStep(0);
+  }
+</script>
+</body>
+</html>
